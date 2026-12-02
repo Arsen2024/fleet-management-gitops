@@ -1,0 +1,54 @@
+# DVO-L4-3C8B52
+
+fullnameOverride: fleet-management
+
+images:
+  fleet:
+    tag: sha-982d266367eb8ef750889ba390335856757b60b8
+  telemetry:
+    tag: sha-982d266367eb8ef750889ba390335856757b60b8
+
+replicaCount:
+  fleet: 1
+  telemetry: 1
+
+config:
+  environment: sandbox
+  debug: "true"
+
+resources:
+  fleet:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  telemetry:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  postgres:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  redis:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+ingress:
+  enabled: false
+
+service:
+  fleet:
+    type: ClusterIP

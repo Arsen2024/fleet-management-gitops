@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fleet-management
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Arsen2024/fleet-management-gitops.git
+    targetRevision: main
+    path: charts/fleet-management
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fleet-gitops
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
