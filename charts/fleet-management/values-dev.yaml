@@ -4,7 +4,7 @@ fullnameOverride: fleet-management
 
 images:
   fleet:
-    tag: lab5-missing-3770a5be
+    tag: sha-3770a5be3e179f468350f52bbf4162d9dbe191ca
   telemetry:
     tag: sha-982d266367eb8ef750889ba390335856757b60b8
 
