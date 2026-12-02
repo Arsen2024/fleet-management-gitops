@@ -9,6 +9,7 @@ metadata:
     {{- include "fleet-management.annotations" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount.fleet }}
+  progressDeadlineSeconds: 90
   strategy:
     type: RollingUpdate
     rollingUpdate:
