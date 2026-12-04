@@ -15,9 +15,24 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: fleet-gitops
+  ignoreDifferences:
+    - kind: Service
+      name: fleet-management
+      namespace: fleet-gitops
+      jsonPointers:
+        - /spec/selector/rollouts-pod-template-hash
+        - /metadata/annotations/argo-rollouts.argoproj.io~1managed-by-rollouts
+    - kind: Service
+      name: fleet-management-preview
+      namespace: fleet-gitops
+      jsonPointers:
+        - /spec/selector/rollouts-pod-template-hash
+        - /metadata/annotations/argo-rollouts.argoproj.io~1managed-by-rollouts
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+      - PruneLast=true
