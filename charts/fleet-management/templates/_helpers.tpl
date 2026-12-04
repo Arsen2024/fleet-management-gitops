@@ -13,6 +13,14 @@ Generate the full resource name.
 {{- printf "%s-preview" (include "fleet-management.fullname" . | trunc 55 | trimSuffix "-") -}}
 {{- end }}
 
+{{- define "fleet-management.metricsServiceName" -}}
+{{- printf "%s-metrics" (include "fleet-management.fullname" . | trunc 55 | trimSuffix "-") -}}
+{{- end }}
+
+{{- define "fleet-management.successRateAnalysisName" -}}
+{{- printf "%s-success-rate" (include "fleet-management.fullname" . | trunc 50 | trimSuffix "-") -}}
+{{- end }}
+
 {{/*
 Common labels for all chart resources.
 */}}

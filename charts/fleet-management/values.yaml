@@ -28,6 +28,8 @@ rollout:
   enabled: false
   blueGreen:
     autoPromotionEnabled: false
+    analysis:
+      enabled: false
 
 monitoring:
   enabled: false
@@ -75,6 +77,7 @@ ingress:
 config:
   environment: production
   debug: "false"
+  failRate: 0
 
 resources:
   fleet:

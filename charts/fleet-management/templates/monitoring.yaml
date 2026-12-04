@@ -1,5 +1,5 @@
 {{- if .Values.monitoring.enabled }}
-{{- $metricsName := printf "%s-metrics" (include "fleet-management.fullname" . | trunc 55 | trimSuffix "-") }}
+{{- $metricsName := include "fleet-management.metricsServiceName" . }}
 apiVersion: v1
 kind: Service
 metadata:

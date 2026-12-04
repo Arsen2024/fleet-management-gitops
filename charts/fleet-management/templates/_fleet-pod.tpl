@@ -24,6 +24,10 @@ spec:
             configMapKeyRef:
               name: {{ include "fleet-management.fullname" . }}-config
               key: DEBUG
+        {{- with .Values.config.failRate }}
+        - name: FAIL_RATE
+          value: {{ . | quote }}
+        {{- end }}
         - name: TELEMETRY_SERVICE_URL
           value: "http://{{ include "fleet-management.fullname" . }}-telemetry:8001"
         - name: REDIS_URL

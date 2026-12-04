@@ -16,9 +16,12 @@ rollout:
   enabled: true
   blueGreen:
     autoPromotionEnabled: false
+    analysis:
+      enabled: true
 
 monitoring:
   enabled: true
+  prometheusAddress: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
 
 config:
   environment: sandbox

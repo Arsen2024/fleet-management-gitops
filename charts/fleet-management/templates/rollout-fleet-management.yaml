@@ -20,4 +20,13 @@ spec:
       activeService: {{ include "fleet-management.fullname" . }}
       previewService: {{ include "fleet-management.previewServiceName" . }}
       autoPromotionEnabled: {{ .Values.rollout.blueGreen.autoPromotionEnabled }}
+      {{- if .Values.rollout.blueGreen.analysis.enabled }}
+      prePromotionAnalysis:
+        templates:
+          - templateName: {{ include "fleet-management.successRateAnalysisName" . }}
+        args:
+          - name: rollout-hash
+            valueFrom:
+              podTemplateHashValue: Latest
+      {{- end }}
 {{- end }}
