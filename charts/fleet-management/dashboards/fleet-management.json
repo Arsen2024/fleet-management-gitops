@@ -1,0 +1,255 @@
+{
+  "uid": "fleet-management-observability",
+  "title": "Fleet Management — спостережуваність",
+  "tags": [
+    "fleet-management",
+    "lab7"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Запити за секунду",
+      "description": "HTTP-запити за ревізіями Rollout. Запити Prometheus до /metrics виключено.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (rollout_hash) (rate(http_requests_total{namespace=\"fleet-gitops\", service=\"fleet-management-metrics\", handler!=\"/metrics\"}[$__rate_interval]))",
+          "legendFormat": "{{rollout_hash}}",
+          "interval": "5s",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Частка 5xx",
+      "description": "Відсоток HTTP-запитів зі статусом 5xx за ревізіями. Лінія позначає поріг 5%.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "100 * (sum by (rollout_hash) (rate(http_requests_total{namespace=\"fleet-gitops\", service=\"fleet-management-metrics\", handler!=\"/metrics\", status=\"5xx\"}[$__rate_interval])) / (sum by (rollout_hash) (rate(http_requests_total{namespace=\"fleet-gitops\", service=\"fleet-management-metrics\", handler!=\"/metrics\"}[$__rate_interval])) > 0) or 0 * sum by (rollout_hash) (rate(http_requests_total{namespace=\"fleet-gitops\", service=\"fleet-management-metrics\", handler!=\"/metrics\"}[$__rate_interval])))",
+          "legendFormat": "{{rollout_hash}}",
+          "interval": "5s",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "p95 затримки",
+      "description": "95-й перцентиль тривалості HTTP-запитів за ревізіями з гістограми високої роздільності.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (rollout_hash, le) (rate(http_request_duration_highr_seconds_bucket{namespace=\"fleet-gitops\", service=\"fleet-management-metrics\"}[$__rate_interval])))",
+          "legendFormat": "{{rollout_hash}}",
+          "interval": "5s",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "CPU подів",
+      "description": "Використання CPU контейнером Fleet Management у ядрах за даними kubelet.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: cores",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"fleet-gitops\", container=\"fleet-management\"}[2m]))",
+          "legendFormat": "{{pod}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Пам’ять подів",
+      "description": "Робочий набір пам’яті контейнера Fleet Management за даними kubelet.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"fleet-gitops\", container=\"fleet-management\"})",
+          "legendFormat": "{{pod}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "HTTP-логи",
+      "description": "JSON-записи з Loki. Метадані запису містять Pod і ревізію Rollout.",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "enableLogDetails": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "expr": "{namespace=\"fleet-gitops\", app=\"fleet-management\"} | json | message=\"HTTP request\" | __error__=\"\""
+        }
+      ]
+    }
+  ]
+}

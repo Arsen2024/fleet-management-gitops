@@ -1,0 +1,12 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "fleet-management.fullname" . | trunc 53 | trimSuffix "-" }}-dashboard
+  labels:
+    {{- include "fleet-management.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  fleet-management-observability.json: |-
+    {{- required "Fleet Management dashboard JSON is missing" (.Files.Get "dashboards/fleet-management.json") | nindent 4 }}
+{{- end }}
