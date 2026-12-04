@@ -9,6 +9,10 @@ Generate the full resource name.
 {{- end -}}
 {{- end }}
 
+{{- define "fleet-management.previewServiceName" -}}
+{{- printf "%s-preview" (include "fleet-management.fullname" . | trunc 55 | trimSuffix "-") -}}
+{{- end }}
+
 {{/*
 Common labels for all chart resources.
 */}}

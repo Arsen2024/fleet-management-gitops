@@ -1,0 +1,23 @@
+{{- if .Values.rollout.enabled }}
+# DVO-L4-3C8B52
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ include "fleet-management.fullname" . }}
+  labels:
+    {{- include "fleet-management.labels" . | nindent 4 }}
+  annotations:
+    {{- include "fleet-management.annotations" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount.fleet }}
+  selector:
+    matchLabels:
+      app: {{ include "fleet-management.fullname" . }}
+  template:
+    {{- include "fleet-management.podTemplate" . | nindent 4 }}
+  strategy:
+    blueGreen:
+      activeService: {{ include "fleet-management.fullname" . }}
+      previewService: {{ include "fleet-management.previewServiceName" . }}
+      autoPromotionEnabled: {{ .Values.rollout.blueGreen.autoPromotionEnabled }}
+{{- end }}

@@ -24,6 +24,11 @@ replicaCount:
   fleet: 2
   telemetry: 2
 
+rollout:
+  enabled: false
+  blueGreen:
+    autoPromotionEnabled: false
+
 service:
   fleet:
     type: NodePort

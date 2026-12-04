@@ -9,8 +9,13 @@ images:
     tag: sha-982d266367eb8ef750889ba390335856757b60b8
 
 replicaCount:
-  fleet: 1
+  fleet: 4
   telemetry: 1
+
+rollout:
+  enabled: true
+  blueGreen:
+    autoPromotionEnabled: false
 
 config:
   environment: sandbox
