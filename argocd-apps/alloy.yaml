@@ -1,0 +1,94 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: alloy
+    targetRevision: 1.16.0
+    helm:
+      valuesObject:
+        controller:
+          type: deployment
+        crds:
+          create: false
+        rbac:
+          namespaces:
+            - fleet-gitops
+          rules:
+            - apiGroups: [""]
+              resources: [pods, pods/log]
+              verbs: [get, list, watch]
+        alloy:
+          configMap:
+            content: |
+              discovery.kubernetes "fleet" {
+                role = "pod"
+
+                namespaces {
+                  names = ["fleet-gitops"]
+                }
+              }
+
+              discovery.relabel "fleet" {
+                targets = discovery.kubernetes.fleet.targets
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app", "__meta_kubernetes_pod_container_name"]
+                  regex = "fleet-management;fleet-management"
+                  action = "keep"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_namespace"]
+                  target_label = "namespace"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app"]
+                  target_label = "app"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_name"]
+                  target_label = "pod"
+                }
+
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_rollouts_pod_template_hash"]
+                  target_label = "rollout_hash"
+                }
+              }
+
+              loki.source.kubernetes "fleet" {
+                targets = discovery.relabel.fleet.output
+                forward_to = [loki.process.fleet.receiver]
+              }
+
+              loki.process "fleet" {
+                stage.structured_metadata {
+                  values = {
+                    pod = "pod",
+                    rollout_hash = "rollout_hash",
+                  }
+                }
+
+                forward_to = [loki.write.local.receiver]
+              }
+
+              loki.write "local" {
+                endpoint {
+                  url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+                }
+              }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
