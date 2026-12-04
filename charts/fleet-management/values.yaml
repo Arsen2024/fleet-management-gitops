@@ -29,6 +29,9 @@ rollout:
   blueGreen:
     autoPromotionEnabled: false
 
+monitoring:
+  enabled: false
+
 service:
   fleet:
     type: NodePort

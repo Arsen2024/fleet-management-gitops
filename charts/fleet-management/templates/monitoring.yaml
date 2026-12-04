@@ -1,0 +1,40 @@
+{{- if .Values.monitoring.enabled }}
+{{- $metricsName := printf "%s-metrics" (include "fleet-management.fullname" . | trunc 55 | trimSuffix "-") }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $metricsName }}
+  labels:
+    {{- include "fleet-management.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ include "fleet-management.fullname" . }}
+  ports:
+    - name: metrics
+      port: {{ .Values.service.fleet.port }}
+      targetPort: {{ .Values.service.fleet.targetPort }}
+      protocol: TCP
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $metricsName }}
+  labels:
+    {{- include "fleet-management.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: metrics
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 5s
+      scrapeTimeout: 3s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_rollouts_pod_template_hash]
+          targetLabel: rollout_hash
+{{- end }}

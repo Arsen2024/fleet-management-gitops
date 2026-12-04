@@ -17,6 +17,9 @@ rollout:
   blueGreen:
     autoPromotionEnabled: false
 
+monitoring:
+  enabled: true
+
 config:
   environment: sandbox
   debug: "true"
