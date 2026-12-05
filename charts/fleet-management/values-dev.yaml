@@ -4,7 +4,7 @@ fullnameOverride: fleet-management
 
 images:
   fleet:
-    tag: sha-aa9a3c5de525f662dd4e9d3e3e7a9d1bbfbdb09f
+    tag: sha-48d43a3fb9a803b83780d09c7de3e57fdc3c99b1
   telemetry:
     tag: sha-982d266367eb8ef750889ba390335856757b60b8
 
@@ -26,6 +26,7 @@ monitoring:
 config:
   environment: sandbox
   debug: "true"
+  failRate: 0.7
 
 resources:
   fleet:
